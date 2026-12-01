@@ -2,27 +2,138 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>candy crush</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <title>Gentle</title>
     <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
-    <h1>
-        how to play
-    </h1>
-    <h3>
-        create account
-    </h3>
-    <h2>
-        <div>
-            <li>
-                login
-            </li>
-            <li>
-                sign in
-            </li>
-        </div>
-    </h2>
-    
+
+    <!-- Fixed chrome that sits above the scrolling feed -->
+    <header class="topbar">
+        <nav class="tabs" aria-label="Feed">
+            <button class="tab is-active" type="button">For you</button>
+            <button class="tab" type="button">Following</button>
+        </nav>
+    </header>
+
+    <!-- The feed. Each <article> is one full-screen, snap-aligned post. -->
+    <main class="feed" id="feed">
+
+        <article class="post">
+            <video class="post__video" src="./videos/sunrise.mp4"
+                   loop muted playsinline preload="metadata"></video>
+
+            <div class="post__shade" aria-hidden="true"></div>
+
+            <button class="post__tapzone" type="button" aria-label="Play or pause">
+                <span class="post__state" aria-hidden="true"></span>
+            </button>
+
+            <div class="post__meta">
+                <p class="post__author">@gentle.studio</p>
+                <p class="post__caption">first light over the hills 🌅 shot on nothing but patience</p>
+                <p class="post__sound">♫ original sound — gentle.studio</p>
+            </div>
+
+            <div class="rail">
+                <button class="rail__btn" type="button" data-action="like" aria-pressed="false">
+                    <span class="rail__icon">♥</span>
+                    <span class="rail__count">1204</span>
+                </button>
+                <button class="rail__btn" type="button" data-action="comment">
+                    <span class="rail__icon">💬</span>
+                    <span class="rail__count">88</span>
+                </button>
+                <button class="rail__btn" type="button" data-action="share">
+                    <span class="rail__icon">↪</span>
+                    <span class="rail__count">31</span>
+                </button>
+            </div>
+
+            <div class="post__progress"><span class="post__bar"></span></div>
+        </article>
+
+        <article class="post">
+            <video class="post__video" src="./videos/deepdive.mp4"
+                   loop muted playsinline preload="metadata"></video>
+
+            <div class="post__shade" aria-hidden="true"></div>
+
+            <button class="post__tapzone" type="button" aria-label="Play or pause">
+                <span class="post__state" aria-hidden="true"></span>
+            </button>
+
+            <div class="post__meta">
+                <p class="post__author">@deepdive</p>
+                <p class="post__caption">forty metres down and it is completely silent</p>
+                <p class="post__sound">♫ blue hour — deepdive</p>
+            </div>
+
+            <div class="rail">
+                <button class="rail__btn" type="button" data-action="like" aria-pressed="false">
+                    <span class="rail__icon">♥</span>
+                    <span class="rail__count">9712</span>
+                </button>
+                <button class="rail__btn" type="button" data-action="comment">
+                    <span class="rail__icon">💬</span>
+                    <span class="rail__count">403</span>
+                </button>
+                <button class="rail__btn" type="button" data-action="share">
+                    <span class="rail__icon">↪</span>
+                    <span class="rail__count">257</span>
+                </button>
+            </div>
+
+            <div class="post__progress"><span class="post__bar"></span></div>
+        </article>
+
+        <article class="post">
+            <video class="post__video" src="./videos/forest.mp4"
+                   loop muted playsinline preload="metadata"></video>
+
+            <div class="post__shade" aria-hidden="true"></div>
+
+            <button class="post__tapzone" type="button" aria-label="Play or pause">
+                <span class="post__state" aria-hidden="true"></span>
+            </button>
+
+            <div class="post__meta">
+                <p class="post__author">@slowforest</p>
+                <p class="post__caption">no edits, no music, just the canopy moving</p>
+                <p class="post__sound">♫ original sound — slowforest</p>
+            </div>
+
+            <div class="rail">
+                <button class="rail__btn" type="button" data-action="like" aria-pressed="false">
+                    <span class="rail__icon">♥</span>
+                    <span class="rail__count">640</span>
+                </button>
+                <button class="rail__btn" type="button" data-action="comment">
+                    <span class="rail__icon">💬</span>
+                    <span class="rail__count">52</span>
+                </button>
+                <button class="rail__btn" type="button" data-action="share">
+                    <span class="rail__icon">↪</span>
+                    <span class="rail__count">14</span>
+                </button>
+            </div>
+
+            <div class="post__progress"><span class="post__bar"></span></div>
+        </article>
+
+    </main>
+
+    <!-- Sound starts off, because browsers only autoplay muted video. -->
+    <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Turn sound on">
+        <span id="soundIcon" aria-hidden="true">🔇</span>
+    </button>
+
+    <noscript>
+        <p class="noscript">Scrolling works without JavaScript, but you will need to start each
+        video with its own controls.</p>
+    </noscript>
+
+    <script src="./js/feed.js"></script>
 </body>
 </html>

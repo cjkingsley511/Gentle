@@ -1,5 +1,312 @@
+/* ---------- reset ---------- */
 * {
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --ink: #ffffff;
+    --dim: rgba(255, 255, 255, 0.7);
+    --accent: #ff2d55;
+    --chrome-pad: 16px;
+}
+
+html,
+body {
+    height: 100%;
+    background: #000;
+    color: var(--ink);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;              /* the feed scrolls, not the page */
+    overscroll-behavior: none;
+}
+
+/* ---------- the scroller ---------- */
+.feed {
+    height: 100vh;
+    height: 100svh;                /* dodges mobile browser chrome */
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+}
+
+.feed::-webkit-scrollbar {
+    display: none;
+}
+
+.post {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;      /* never fly past a post */
+    overflow: hidden;
+    background: #0a0a0a;
+}
+
+.post__video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;             /* fill the screen, crop the overflow */
+    display: block;
+}
+
+/* Keeps white text legible over a bright frame. */
+.post__shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, transparent 22%),
+        linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, transparent 38%);
+}
+
+/* ---------- tap to play / pause ---------- */
+.post__tapzone {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.post__state {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* A play triangle, drawn with borders so there is no icon font to load. */
+.post__state::after {
+    content: "";
+    display: block;
+    margin: 26px 0 0 30px;
+    border-style: solid;
+    border-width: 12px 0 12px 20px;
+    border-color: transparent transparent transparent #fff;
+}
+
+.post.is-paused .post__state {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* ---------- captions ---------- */
+.post__meta {
+    position: absolute;
+    left: var(--chrome-pad);
+    right: 92px;                   /* clear of the action rail */
+    bottom: calc(var(--chrome-pad) + 18px);
+    pointer-events: none;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.post__author {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 6px;
+}
+
+.post__caption {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    margin-bottom: 8px;
+}
+
+.post__sound {
+    font-size: 0.8rem;
+    color: var(--dim);
+}
+
+/* ---------- action rail ---------- */
+.rail {
+    position: absolute;
+    right: var(--chrome-pad);
+    bottom: calc(var(--chrome-pad) + 18px);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+}
+
+.rail__btn {
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    display: grid;
+    gap: 3px;
+    justify-items: center;
+    font: inherit;
+}
+
+.rail__icon {
+    font-size: 1.6rem;
+    line-height: 1;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+    transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.rail__count {
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.rail__btn[aria-pressed="true"] .rail__icon {
+    color: var(--accent);
+    transform: scale(1.18);
+}
+
+/* ---------- fixed chrome ---------- */
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    padding: calc(var(--chrome-pad) + env(safe-area-inset-top)) var(--chrome-pad) 0;
+}
+
+.tabs {
+    display: flex;
+    gap: 22px;
+}
+
+.tab {
+    border: 0;
+    background: none;
+    color: var(--dim);
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    padding-bottom: 5px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.tab.is-active {
+    color: var(--ink);
+    font-weight: 700;
+    border-bottom: 2px solid var(--ink);
+}
+
+.sound {
+    position: fixed;
+    z-index: 4;
+    top: calc(var(--chrome-pad) + env(safe-area-inset-top) - 4px);
+    right: var(--chrome-pad);
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    color: var(--ink);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.sound:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+/* ---------- playback progress ---------- */
+.post__progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.post__bar {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--ink);
+    transition: width 0.25s linear;   /* smooths the 4Hz timeupdate steps */
+}
+
+.noscript {
+    position: fixed;
+    inset: auto 0 0 0;
+    padding: 12px;
+    background: #111;
+    font-size: 0.85rem;
     text-align: center;
+}
+
+/* ---------- desktop ----------
+   On a wide screen the whole stage - video, captions, rail and chrome -
+   is pinned to one centred, phone-shaped column, so nothing drifts out
+   over the black. */
+@media (min-aspect-ratio: 1/1) {
+    :root {
+        --stage: 54svh;
+    }
+
+    .feed {
+        max-width: var(--stage);
+        margin: 0 auto;
+    }
+
+    .topbar {
+        left: 50%;
+        right: auto;
+        width: var(--stage);
+        transform: translateX(-50%);
+    }
+
+    .sound {
+        right: calc(50% - var(--stage) / 2 + var(--chrome-pad));
+    }
+
+    .post {
+        border-left: 1px solid rgba(255, 255, 255, 0.07);
+        border-right: 1px solid rgba(255, 255, 255, 0.07);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rail__icon,
+    .post__state,
+    .sound {
+        transition: none;
+    }
+}
+
+/* ---------- toast ---------- */
+.toast {
+    position: fixed;
+    z-index: 4;
+    left: 50%;
+    bottom: 92px;
+    transform: translate(-50%, 8px);
+    max-width: 80vw;
+    padding: 9px 15px;
+    border-radius: 10px;
+    background: rgba(20, 20, 20, 0.92);
+    color: var(--ink);
+    font-size: 0.82rem;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.is-up {
+    opacity: 1;
+    transform: translate(-50%, 0);
 }
